@@ -130,3 +130,36 @@ test_that("get_chores_dir prefers chores.dir over .chores_dir", {
   withr::local_options(chores.dir = "/new/path", .chores_dir = "/old/path")
   expect_equal(get_chores_dir(), "/new/path")
 })
+
+test_that("directory_load skips files with unrecognized interfaces without error", {
+  tmp_dir <- withr::local_tempdir()
+
+  writeLines(
+    text = "Invalid interface prompt.",
+    con = file.path(tmp_dir, "aaa-invalid.md")
+  )
+  writeLines(
+    text = "Valid replace prompt.",
+    con = file.path(tmp_dir, "zzz-replace.md")
+  )
+
+  withr::defer(
+    try_fetch(
+      {
+        .helper_remove("zzz")
+      },
+      error = function(e) {
+        invisible()
+      }
+    )
+  )
+
+  suppressMessages(directory_load(tmp_dir))
+
+  expect_true("zzz" %in% list_helpers())
+  expect_false("aaa" %in% list_helpers())
+  expect_equal(
+    get(".helper_prompt_zzz", envir = chores_env()),
+    "Valid replace prompt."
+  )
+})

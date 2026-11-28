@@ -88,15 +88,15 @@ get_chores_dir <- function() {
 directory_load <- function(dir = directory_path()) {
   prompt_base_names <- directory_base_names(dir)
   chores_and_interfaces <- chores_and_interfaces(prompt_base_names)
-  prompt_paths <- file.path(dir, prompt_base_names)
 
-  for (idx in seq_along(prompt_base_names)) {
+  for (idx in seq_along(chores_and_interfaces)) {
     chore <- chores_and_interfaces[[idx]][1]
+    interface <- chores_and_interfaces[[idx]][2]
+    prompt_path <- file.path(dir, paste0(chore, "-", interface, ".md"))
     prompt <- paste0(
-      suppressWarnings(readLines(prompt_paths[idx])),
+      suppressWarnings(readLines(prompt_path)),
       collapse = "\n"
     )
-    interface <- chores_and_interfaces[[idx]][2]
 
     .helper_add(chore = chore, prompt = prompt, interface = interface)
   }
